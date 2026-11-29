@@ -115,11 +115,11 @@
 .ivory .rowMeta { color: var(--muted); }
 
 /* Cases */
-.cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 64px; border-top: 1px solid var(--hair-light); }
-.case { padding: 40px 40px 40px 0; display: flex; flex-direction: column; gap: 14px; }
-.case + .case { padding-left: 40px; border-left: 1px solid var(--hair-light); }
+.cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 64px; border-top: 1px solid var(--hair-light); }
+.case { padding: 40px 28px 40px 0; display: flex; flex-direction: column; gap: 14px; }
+.case + .case { padding-left: 28px; border-left: 1px solid var(--hair-light); }
 .caseId { font-size: 12.5px; letter-spacing: 0.2em; color: var(--gold-text); }
-.caseT { margin: 0; font-size: 30px; line-height: 1.15; color: var(--navy); }
+.caseT { margin: 0; font-size: 25px; line-height: 1.2; color: var(--navy); }
 
 /* Safety */
 .safety { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }

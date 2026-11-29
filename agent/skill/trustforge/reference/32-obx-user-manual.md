@@ -196,6 +196,8 @@ Run each from `extension_home` and answer the prompts (product family, service n
   - `CMC_TB_ADDT_ATTR_DATA`: the values. In the payload they travel as `cmcAddlFields[]`.
 - **Endpoints:** `CORE.GET_CMC_ADDITIONAL_ATTRIBUTES` (definition, `?uiKey=`) and `CORE.GET_ADDITIONAL_ATTRIBUTES`
   (saved values, `?uiKey=&dataReferenceKey=`).
+- A screen whose data segments include the additional-fields component needs a definition for its own function code;
+  a cloned screen does not inherit the source's (lesson L23).
 
 ## 10. Branch servicing (OBBRN / OBREMO) configuration tables
 - **Action URL:**
@@ -217,6 +219,11 @@ Run each from `extension_home` and answer the prompts (product family, service n
     Routing Hub route per function code and service sub-type, consumer `OBREMO_TELLER`; needed when
     `IS_ROUTING_ENABLED = Y`, otherwise `RM-AD-RH-01 Routing hub details are not maintained`),
     `SRV_TM_BC_EXT_API_SYS`, `SRV_TM_BC_ACC_ENT_RESTRICTION_DTLS`, `SRV_TM_BRANCH_STATIC_ACCOUNTING` (`FUNCTION_ID`).
+  - **also (lesson L23)** in **Common Core**: the Additional Details definition when the source maps
+    `...-add-additional-dtls`: `CMC_TM_ADDT_ATTR_MASTER` and `CMC_TW_ADDT_ATTR_MASTER` rows with
+    `UI_KEY = fsgbu-ob-cmn-ds-additional-fields@<code>` (otherwise Save fails with GCS-COM-016). Search every schema for
+    text values ending in `@<code>` as well: keys like this are invisible to a function-code column scan. Never copy
+    `CMC_TB_ADDT_ATTR_DATA` (saved transaction values).
   - **How to find every row** (the list above can still be incomplete for another release or function):
     1. per schema, search the guide's tables for the source code, then follow the SMS chain that does not contain
        it: menu -> service activity -> UI activity (`CCA_NAME ...teller-transaction:<code>`), functional activity

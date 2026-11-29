@@ -52,6 +52,13 @@ FROM  (SELECT ds_code, sequence, edit_flag, mandatory FROM cmc_tm_screen_ds_mapp
        SELECT ds_code, sequence, edit_flag, mandatory FROM cmc_tm_screen_ds_mapping
        WHERE screen_class_id = (SELECT id FROM cmc_tm_screen_class WHERE screen_class_code = '&fc_new'));
 
+SELECT CASE WHEN n_src = n_new THEN 'OK' ELSE 'FAIL' END || ' additional fields definitions src=' || n_src || ' new=' || n_new r
+FROM  (SELECT (SELECT COUNT(*) FROM cmc_tm_addt_attr_master WHERE ui_key = 'fsgbu-ob-cmn-ds-additional-fields@&fc_src') +
+              (SELECT COUNT(*) FROM cmc_tw_addt_attr_master WHERE ui_key = 'fsgbu-ob-cmn-ds-additional-fields@&fc_src') n_src,
+              (SELECT COUNT(*) FROM cmc_tm_addt_attr_master WHERE ui_key = 'fsgbu-ob-cmn-ds-additional-fields@&fc_new') +
+              (SELECT COUNT(*) FROM cmc_tw_addt_attr_master WHERE ui_key = 'fsgbu-ob-cmn-ds-additional-fields@&fc_new') n_new
+       FROM dual);
+
 PROMPT == SMS ==
 SELECT CASE WHEN COUNT(*) > 0 THEN 'OK' ELSE 'FAIL' END || ' menu -> service -> UI activity :&fc_new (' || COUNT(*) || ')' r
 FROM   sms_tm_menu m JOIN sms_tm_service_activity s ON s.service_activity_code = m.service_activity_code

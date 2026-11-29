@@ -11,6 +11,7 @@ Checks (each maps to a lesson in reference/29-lessons-learned.md):
   tables     every required table is written (INSERT INTO) by some script in the folder        (L21, ref 32 s.10)
   urlpath    action URLs are copied with the function code in their path rewritten (/open/<code>)  (L22)
   plsql      no function declared in a PL/SQL block is called inside a SQL statement (PLS-00231)
+  data       no transaction-data table is copied (CMC_TB_ADDT_ATTR_DATA)                         (L23)
 """
 import os
 import re
@@ -19,7 +20,9 @@ import sys
 REQUIRED = {
     'SMS': ['SMS_TM_MENU', 'SMS_TM_MENU_DESCRIPTION', 'SMS_TM_SERVICE_ACTIVITY', 'SMS_TM_FUNCTIONAL_ACTIVITY',
             'SMS_TM_FUNC_ACTIVITY_DETAIL', 'SMS_TM_ROLE_ACTIVITY', 'SMS_TM_UI_ACTIVITY'],
-    'Common Core': ['CMC_TM_SCREEN_CLASS', 'CMC_TM_SCREEN_DS_MAPPING'],
+    'Common Core': ['CMC_TM_SCREEN_CLASS', 'CMC_TM_SCREEN_DS_MAPPING',
+                    # Additional Details definition, keyed <component>@<code> (lesson L23)
+                    'CMC_TM_ADDT_ATTR_MASTER', 'CMC_TW_ADDT_ATTR_MASTER'],
     'Branch Common': ['SRV_TM_BC_FUNCTION_INDICATOR', 'SRV_TM_BC_FUNCTION_CODE', 'SRV_TM_BC_FUNCTION_PREF',
                       'SRV_TM_BC_FUNCTION_PREF_DTLS', 'SRV_TM_BC_BRANCH_ACCOUNTING', 'SRV_TM_MENU_CONFIG',
                       'SRV_TB_BC_ACTIONS_URL',
@@ -32,6 +35,11 @@ WHY = {
     'SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS': 'Routing Hub routes; without them RM-AD-RH-01 (L21)',
     'SRV_TB_BC_ACTIONS_URL': 'action endpoints; without them RM-BC-UR-01',
     'SRV_TB_TX_STATIC_TAGS': 'till / DR-CR / accounting tags; without them the transaction fails',
+    'CMC_TM_ADDT_ATTR_MASTER': 'Additional Details definition @<code>; without it Save fails with GCS-COM-016 (L23)',
+    'CMC_TW_ADDT_ATTR_MASTER': 'work copy of the Additional Details definition (L23)',
+}
+FORBIDDEN = {
+    'CMC_TB_ADDT_ATTR_DATA': 'values saved by past transactions (customer data), never part of a clone (L23)',
 }
 
 
@@ -64,6 +72,11 @@ def main(folder):
             else:
                 errors.append(f'tables   {schema}.{tab} is not cloned by any script'
                               + (f' ({WHY[tab]})' if tab in WHY else ''))
+
+    # data
+    for tab, why in FORBIDDEN.items():
+        if tab in written:
+            errors.append(f'data     {tab} is copied by {", ".join(sorted(written[tab]))}: {why}')
 
     # urlpath
     for f, t in clone_files.items():

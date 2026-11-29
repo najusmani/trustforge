@@ -364,6 +364,10 @@ export default async function Home() {
                 <span className={`${s.caps} ${s.caseId}`}>PMDCLMTS</span>
                 <h3 className={`${s.serif} ${s.caseT}`}>Customer payment limits for Oracle Banking Payments</h3>
               </article>
+              <article className={s.case}>
+                <span className={`${s.caps} ${s.caseId}`}>1499</span>
+                <h3 className={`${s.serif} ${s.caseT}`}>Cash deposit screen cloned from 1401 for Oracle Banking Branch</h3>
+              </article>
             </div>
           </div>
         </section>

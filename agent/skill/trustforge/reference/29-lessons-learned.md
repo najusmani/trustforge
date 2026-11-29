@@ -30,6 +30,7 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L20 | OBPM: a hook's rows still survive a rolled-back payment after switching to `EntityManager.unwrap(Connection.class)` | The unwrapped connection can be in auto-commit mode; with a JTA EntityManager, Oracle uses `ConnectionService.getConnection(ConnectionService.getDataSourceName())` |
 | L21 | OBBRN: a cloned transaction screen opens but fails with `RM-AD-RH-01 Routing hub details are not maintained` (adapter `getMultipleSigDet?functionCode=<new>`, `RoutingHubUtility.getClientCallDetails`) | The clone copied only the OBX guide's table list; the Routing Hub routes per function code (`SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS`) and three more Branch Common tables were missing |
 | L22 | OBBRN clone script stops with "already exists" for the new function code (e.g. 1499) although it was never created | The OBX example function code is pre-seeded in some environments (incomplete action URLs, static tags) |
+| L23 | OBBRN: a cloned screen opens and loads but Save fails with `GCS-COM-016 Error Message Doesn't Exist for this Error Code` (PUT `cmc-additional-attributes-services/additionalattributes`, `uiKey fsgbu-ob-cmn-ds-additional-fields@<new>`) | The Additional Details data segment has no definition for the new code: `CMC_TM/TW_ADDT_ATTR_MASTER` are keyed by `<component>@<function code>`, which a function-code column search cannot see |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -355,6 +356,28 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
   the new code; other URLs are copied unchanged.
 - **Prevention:** reference 32 section 10. Discovery checks the new code in every table before the clone is written
   (`check_obbrn_clone.py` also warns when action URLs are copied without rewriting the function code in the path).
+
+## L23 - OBBRN: the Additional Details segment is defined per `<component>@<function code>`
+- **Seen:** same 1499 clone, OBBRN 14.7.0.8.0, 2026-11-29, after L21 was fixed: the screen opened and loaded the
+  account; Save failed. The browser call was `PUT .../cmc-additional-attributes-services/additionalattributes/` with
+  `uiKey = fsgbu-ob-cmn-ds-additional-fields@1499`, answer `GCS-COM-016 Error Message Doesn't Exist for this Error
+  Code` (the real error has no message text).
+- **Cause:** the source screen maps the data segment `fsgbu-ob-remo-srv-ds-add-additional-dtls` (copied with
+  `CMC_TM_SCREEN_DS_MAPPING`), and that segment reads its field definition from Additional Fields Maintenance:
+  `CMC_TM_ADDT_ATTR_MASTER` (and its work table `CMC_TW_ADDT_ATTR_MASTER`, same ID, `KEY_ID = ID`,
+  `KEY_TYPE = PRODUCT_CODE`), keyed by `UI_KEY = <component>@<function code>`. The new code had none. The code is
+  inside a key value, so the all-schema function-code scan (L21) did not see it.
+- **Fix:** copy the source definition with `UI_KEY` ...`@<new>`, one new GUID for ID and KEY_ID in both tables,
+  everything else unchanged; restart the Common Core services. (Alternative without SQL: maintain the same fields
+  for `@<new>` in Core Maintenance > Additional Fields Maintenance and authorise it.) Never copy
+  `CMC_TB_ADDT_ATTR_DATA`: it holds values saved by past transactions (customer data).
+- **Prevention:**
+  - `skills/obbrn-customize/templates/clone/c11_cmncore_addl_fields.sql` (+ `r11`), the `@<code>` key search in
+    `d04_find_code_keys.sql`, and a `k90` check line;
+  - `check_obbrn_clone.py` now requires `CMC_TM_ADDT_ATTR_MASTER` and `CMC_TW_ADDT_ATTR_MASTER` (proven: it fails on
+    the 1499 scripts without `11_cmncore_addl_fields_clone_1499.sql`) and errors when a clone copies
+    `CMC_TB_ADDT_ATTR_DATA`;
+  - reference 32 sections 9 and 10.
 
 ---
 
