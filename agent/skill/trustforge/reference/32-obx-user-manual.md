@@ -212,7 +212,28 @@ Run each from `extension_home` and answer the prompts (product family, service n
   - copy the rows in **Branch Common**: `SRV_TM_BC_FUNCTION_INDICATOR`, `SRV_TM_BC_FUNCTION_CODE`,
     `SRV_TM_BC_FUNCTION_PREF`, `SRV_TM_BC_FUNCTION_PREF_DTLS`, `SRV_TM_BC_BRANCH_ACCOUNTING`,
     `SRV_TM_MENU_CONFIG`, `SRV_TB_BC_ACTIONS_URL`;
-  - copy the rows in **Transaction**: `SRV_TB_TX_STATIC_TAGS`.
+  - copy the rows in **Transaction**: `SRV_TB_TX_STATIC_TAGS`;
+  - **also (not in the OBX guide, lesson L21)** in **Branch Common**: `SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS` (the
+    Routing Hub route per function code and service sub-type, consumer `OBREMO_TELLER`; needed when
+    `IS_ROUTING_ENABLED = Y`, otherwise `RM-AD-RH-01 Routing hub details are not maintained`),
+    `SRV_TM_BC_EXT_API_SYS`, `SRV_TM_BC_ACC_ENT_RESTRICTION_DTLS`, `SRV_TM_BRANCH_STATIC_ACCOUNTING` (`FUNCTION_ID`).
+  - **How to find every row** (the list above can still be incomplete for another release or function):
+    1. per schema, search the guide's tables for the source code, then follow the SMS chain that does not contain
+       it: menu -> service activity -> UI activity (`CCA_NAME ...teller-transaction:<code>`), functional activity
+       detail -> functional activity -> role grants;
+    2. as a user that reads all schemas, count rows for the source and the new code in every function-code style
+       column (`%FUNC%`, `FID`, `SCREEN_CLASS_CODE`); every "source has rows, new has none" in a setup table
+       (`*_TM_*`, not logs `*_LOG*`, work tables `SRV_TW_*`, backups) must be cloned;
+    3. check the new code first: the OBX example code (1499) can be pre-seeded with incomplete rows (lesson L22).
+  - **Copy rules:** copy every column from the source rows with INSERT ... SELECT; rename IDs that contain the code,
+    give GUID IDs new GUIDs (`SYS_GUID` formatted 8-4-4-4-12, written inline in SQL: a function declared in the
+    PL/SQL block cannot be called from SQL, PLS-00231); rewrite the function code in action-URL paths
+    (`/open/<code>`); keep advice / input-slip templates, accounting codes and roles as the source. Not copied: logs,
+    `SRV_TW_*`, and child rows that belong to another function (for example `SRV_TB_TX_TLR_SESS_FNIDS`, where 1403
+    has parent 1401).
+  - **After the clone:** restart SMS, Common Core, Branch Common and the adapter service
+    (`obremo-srv-adp-adapter-services` caches routing lookups), then log in again.
+  - Check the scripts with `skills/odt-customize/scripts/check_obbrn_clone.py <folder>`.
 - **Different logic per function code:**
   - the transaction service code is in the shared library `obremo-srv-cmn-common-txn` (WebLogic `library-ref` in
     `weblogic.xml`);

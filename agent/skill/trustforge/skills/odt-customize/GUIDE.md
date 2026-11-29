@@ -118,6 +118,16 @@ python3 -I scripts/check_odt_zip.py <FID>_RAD.ZIP --custom-body output/db/packag
 - Errors: tell the user exactly which units to tick and regenerate (the message says which); do not give deploy steps
   until a re-run shows 0 errors. Warnings: explain each in one line.
 - Keep the ODT-saved radxml from the zip as the new master copy (odt-radxml section C).
+
+**OBBRN screen clones (OBX, no ODT zip):** when the job clones an Oracle Banking Branch function code (new teller
+screen from an existing one), follow reference 32 section 10, and before the user runs the clone scripts run:
+
+```
+python3 -I scripts/check_obbrn_clone.py <folder with the clone .sql scripts>
+```
+
+It fails when a required table is not cloned (including the Routing Hub routes, lesson L21) or a PL/SQL-local
+function is called from SQL, and warns when action URLs keep the source code in their path (L22).
 - If the user hasn't shared the zip, ask for it once: "Upload the generated zip so I can check it before you deploy."
 
 ## Step 9 - When the user reports an error (compile, deploy, test, runtime)

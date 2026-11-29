@@ -28,6 +28,8 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L18 | OBPM: rows written by a Java hook stay after the payment is rolled back (`Failed to Save`) | Hook used a JNDI data-source connection, which is not in the payment's transaction |
 | L19 | OBPM: user is asked to accept the hook's message; after Accept the screen shows `ST-COM036 Response is empty`; log `Finally isOvdAccepted>>> false`, `Throwing FailureException with ErrorType O` | Hook returned type `O` (user override). A business-override reason must be type `I` |
 | L20 | OBPM: a hook's rows still survive a rolled-back payment after switching to `EntityManager.unwrap(Connection.class)` | The unwrapped connection can be in auto-commit mode; with a JTA EntityManager, Oracle uses `ConnectionService.getConnection(ConnectionService.getDataSourceName())` |
+| L21 | OBBRN: a cloned transaction screen opens but fails with `RM-AD-RH-01 Routing hub details are not maintained` (adapter `getMultipleSigDet?functionCode=<new>`, `RoutingHubUtility.getClientCallDetails`) | The clone copied only the OBX guide's table list; the Routing Hub routes per function code (`SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS`) and three more Branch Common tables were missing |
+| L22 | OBBRN clone script stops with "already exists" for the new function code (e.g. 1499) although it was never created | The OBX example function code is pre-seeded in some environments (incomplete action URLs, static tags) |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -319,6 +321,40 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
   clean up, release usage rows whose payment is not in the flow's transaction table (book transfer: `PBTB_TXN`).
 - **Prevention:** reference 30 section 4.1. Test one payment that fails to save, and check that the hook left no row.
   Not mechanically checkable.
+
+## L21 - OBBRN: cloned function code needs its Routing Hub routes
+- **Seen:** OBBRN 14.7.0.8.0, new teller screen 1499 cloned from 1401 Cash Deposit (OBX guide's "New Transaction
+  Screen"), 2026-11-29. The screen opened; entering the account failed with `RM-AD-RH-01 Routing hub details are not
+  maintained` from `obremo-srv-adp-adapter-services` (`MultipleSignatureServiceImpl.fetchSignatureDetails` ->
+  `RoutingHubUtility.getClientCallDetails`).
+- **Cause:** the source function has `IS_ROUTING_ENABLED = Y` in `SRV_TM_BC_FUNCTION_INDICATOR`, so every host call
+  (signatures, balance, accounting, ECA, OBCA) goes through the Routing Hub. The route per function code and service
+  sub-type (`QUERY_CUSSIG`, `QUERY_GETBALANCE`, `VAM_ACCOUNTING`, `VAM_EAC`, `CREATE_ACCOUNTING`, ...; consumer
+  `OBREMO_TELLER`) is in **Branch Common `SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS`**, which the OBX guide's list
+  does not name. Three more Branch Common tables were also missing: `SRV_TM_BC_EXT_API_SYS`,
+  `SRV_TM_BC_ACC_ENT_RESTRICTION_DTLS`, `SRV_TM_BRANCH_STATIC_ACCOUNTING` (key `FUNCTION_ID`). The adapter caches the
+  lookup (Spring `CacheInterceptor`), so the error stays until it is restarted.
+- **Fix:** copy all four tables' rows of the source function code (IDs that contain the code renamed, GUID IDs
+  regenerated, everything else unchanged), then restart the adapter and Branch Common services.
+- **Prevention:**
+  - reference 32 section 10 now lists the full clone table set, the discovery method and the restarts;
+  - before writing a clone, run a read-only scan of **all schemas** for function-code columns (`%FUNC%`, `FID`,
+    `SCREEN_CLASS_CODE`) where the source code has rows and the new one has none, instead of trusting a table list;
+  - `skills/odt-customize/scripts/check_obbrn_clone.py <scripts folder>` fails when a clone script set does not
+    touch every required table (proven: it reports `SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS` and the three others
+    missing for the 1499 scripts written before the fix).
+
+## L22 - OBBRN: the OBX example function code may already be seeded
+- **Seen:** same job, 2026-11-29. The Branch Common and Transaction clone scripts stopped on their "1499 already
+  exists" guard although 1499 had never been created.
+- **Cause:** the environment had 11 seeded `SRV_TB_BC_ACTIONS_URL` rows and a `SRV_TB_TX_STATIC_TAGS` row for 1499
+  (the code Oracle's OBX guide uses as its example), incomplete compared with the source (no AUTHORIZE /
+  PENDING_APPROVAL / child `CH` rows; some URLs pointing at another code's `open/<code>`).
+- **Fix (user's choice):** back the seeded rows up to a `..._BK<code>` table, delete them, copy the source's rows; the
+  rollback restores the backup. Action URLs whose path ends in the function code (`/open/1401`) must be rewritten to
+  the new code; other URLs are copied unchanged.
+- **Prevention:** reference 32 section 10. Discovery checks the new code in every table before the clone is written
+  (`check_obbrn_clone.py` also warns when action URLs are copied without rewriting the function code in the path).
 
 ---
 
