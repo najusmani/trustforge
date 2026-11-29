@@ -133,6 +133,20 @@ Run each from `extension_home` and answer the prompts (product family, service n
     without it the component and its menu do not appear.
 
   Generated scripts use `HEADER_APPID` `PXDSSRV001` by default; change it.
+- **Running a generated component locally (verified on OBX 14.7, lesson L24):** do not run `npm install` (the
+  generated `package.json` needs the Oracle-internal `eslint-config-plato`). Link OBX's bundled packages from
+  `node-v18.12.1-win-x64
+ode_modules` into the component's `node_modules` (directory junctions); `sass` is bundled
+  flattened, so link `node_modules\sass\sass` and set `NODE_PATH` to include `node_modules\sass`. If
+  `component-server\components` is missing, link it to `component-server\js\components` (what `startCS.js` serves).
+  Then `node startCS.js` (8002) and `gulp build` + serve `web` (8001), or `gulp start`.
+- **Generated code to fix before use:** a hyphenated component name can produce an invalid JS identifier in
+  `model/*-model.js`; generated `parseBeforeSave` / `parseForEditable` call the plain `payload` object as a function;
+  `obx ui --ds` ignores the XDL child entity. Check with `skills/obbrn-customize/scripts/check_obx_component.py`.
+- **XDL syntax** (from the generator's grammar): `entity Name {` fields `name String|int|long|float [required]
+  size(n) default()` optionally followed by ` amount`, ` date`, ` text-area`, ` switch`, ` clob`,
+  ` dropdown [{CODE:Label}{CODE:Label}]`, ` lov {id(f) title(t) endpoint(svc.method)}` `}`, then
+  `relationship OneToMany {` `Parent to Child` `}`.
 
 ## 7. Modifying a base web component
 - `obx ui --mb` asks for the base component name and creates `<base>-extended` with boilerplate and `db` scripts.

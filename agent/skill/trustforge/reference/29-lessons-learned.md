@@ -31,6 +31,7 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L21 | OBBRN: a cloned transaction screen opens but fails with `RM-AD-RH-01 Routing hub details are not maintained` (adapter `getMultipleSigDet?functionCode=<new>`, `RoutingHubUtility.getClientCallDetails`) | The clone copied only the OBX guide's table list; the Routing Hub routes per function code (`SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS`) and three more Branch Common tables were missing |
 | L22 | OBBRN clone script stops with "already exists" for the new function code (e.g. 1499) although it was never created | The OBX example function code is pre-seeded in some environments (incomplete action URLs, static tags) |
 | L23 | OBBRN: a cloned screen opens and loads but Save fails with `GCS-COM-016 Error Message Doesn't Exist for this Error Code` (PUT `cmc-additional-attributes-services/additionalattributes`, `uiKey fsgbu-ob-cmn-ds-additional-fields@<new>`) | The Additional Details data segment has no definition for the new code: `CMC_TM/TW_ADDT_ATTR_MASTER` are keyed by `<component>@<function code>`, which a function-code column search cannot see |
+| L24 | OBX UI component: `npm start` / `node startCS.js` fails `Cannot find module 'express'` (or `Local modules not found ... Try running: npm install`), `npm install` fails `notarget` (`eslint-config-plato`); or the generated data segment does not load / save | OBX 14.7 harness expects its bundled packages to be linked (not installed); generated code has a hyphenated JS identifier and calls the plain `payload` object as a function |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -378,6 +379,30 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
     the 1499 scripts without `11_cmncore_addl_fields_clone_1499.sql`) and errors when a clone copies
     `CMC_TB_ADDT_ATTR_DATA`;
   - reference 32 sections 9 and 10.
+
+## L24 - OBX UI component: harness packages and generated-code bugs
+- **Seen:** OBBRN 14.7.0.8.0, `obx ui --ds` for a 1599 batch data segment (component name `batch-1599`, XDL with a
+  child entity), OBX 14.7, 2026-11-29. `node startCS.js`: `Cannot find module 'express'`; `npm start` (gulp start):
+  `Local modules not found ... Try running: npm install`; `npm install` / `npm link`: `npm ERR! notarget`.
+- **Causes:**
+  - the component's `package.json` lists `eslint-config-plato`, an Oracle-internal package: `npm install` and
+    `npm link` (which installs the tree too) can never succeed from the public registry;
+  - OBX bundles every harness package in `node-v18.12.1-win-x64
+ode_modules`, but its `sass` there is flattened (the
+    package is `sass\sass`, its dependencies sit next to it), so even a link to `sass` fails (`Cannot find module
+    'immutable'`);
+  - `startCS.js` serves `/components` from `..\component-server\components`, while the install keeps the base
+    components in `component-server\js\components` (harness: `Script error for "scc/resources/common/nls/bundle"`);
+  - generated code: a component name with a hyphen and digits gives `var batch-1599EntityModel` in the model
+    (SyntaxError, the file never loads); `parseBeforeSave` / `parseForEditable` call `self.payload()` although
+    `self.payload` is a plain object; the data segment generator ignores the XDL child entity (no grid).
+- **Fix:** link (directory junctions) the bundled packages into the component's `node_modules`, with `sass` ->
+  `node_modules\sass\sass` and `NODE_PATH` = `node_modules\sass;node_modules`; add the junction
+  `component-server\components -> js\components`; rename the identifier; read / write the payload observables
+  directly; build child grids by hand. Nothing is downloaded.
+- **Prevention:** `skills/obbrn-customize/scripts/check_obx_component.py <component>` (proven: 2 errors on the code as
+  OBX generated it, 0 after the fixes; warnings for missing harness links and the component-server path); reference
+  32 section 6; obbrn-customize section B.
 
 ---
 

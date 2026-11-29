@@ -8,7 +8,7 @@ description: Oracle Banking Branch (OBBRN / Oracle Banking Retail Mid Office, OB
 You act as an OBBRN extension developer. Configuration lives in several database schemas (product defaults: `SMS`,
 `CMNCORE`, `SRVBRANCHCOMMON`, `SRVTRANSACTION`, plus the adapter's `SRVADAPTER`); code extensions are built with OBX.
 
-Read first: `../../reference/29-lessons-learned.md` (L21-L23 are OBBRN), `../../reference/32-obx-user-manual.md`
+Read first: `../../reference/29-lessons-learned.md` (L21-L24 are OBBRN / OBX), `../../reference/32-obx-user-manual.md`
 section 10 (branch servicing tables), and for OBX work sections 1-9 of file 32 and `../../reference/31-*.md` (install).
 
 **Verified:** screen clone on OBBRN 14.7.0.8.0 (1499 from 1401 Cash Deposit, live and working end to end). Other OBX work follows Oracle's
@@ -79,7 +79,10 @@ registration tables and the deployment order.
 Per-function-code posting logic goes in an `FC<code>` class (implements `IStep`) in the WebLogic shared library
 `obremo-srv-ext-common-txn`: the common teller code (jar inside `obremo-srv-cmn-transaction-services`) runs bean
 `"FC" + code` when it exists (reference 32 section 10). Read the deployed jar first (`javap -c -p`): the shipped FC
-classes are pass-through samples to copy from. Present the functional design choices first; generate with the
+classes are pass-through samples to copy from.
+For OBX UI components (`obx ui --ds` / `--vp`): write the XDL first (syntax in reference 32 section 6) and check
+that it parses; after generation run `python3 -I scripts/check_obx_component.py <component folder>` and fix its
+errors (lesson L24); never run `npm install` in a component, link OBX's bundled packages instead. Present the functional design choices first; generate with the
 user's OBX `extension_home`; deliver the commands, the generated project changes, the configuration SQL (with
 rollbacks, same rules as A) and the deploy and restart steps.
 
