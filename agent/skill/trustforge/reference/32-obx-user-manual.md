@@ -242,11 +242,17 @@ Run each from `extension_home` and answer the prompts (product family, service n
     (`obremo-srv-adp-adapter-services` caches routing lookups), then log in again.
   - Check the scripts with `skills/obbrn-customize/scripts/check_obbrn_clone.py <folder>`.
 - **Different logic per function code:**
-  - the transaction service code is in the shared library `obremo-srv-cmn-common-txn` (WebLogic `library-ref` in
-    `weblogic.xml`);
-  - an extension jar (`obremo-srv-ext-common-txn`) can supply per-function-code classes. For example, for function
-    code 9999 `FC9999 onCashSubmitTillAcc` runs instead of the common `stempImpl onCashSubmitTillAcc`; use this for
-    charging, accounting or till handling.
+  - the common teller code is the jar `obremo-srv-cmn-common-txn-<ver>.jar` **inside**
+    `obremo-srv-cmn-transaction-services-<ver>.war` (`WEB-INF/lib`), not a separate deployment; the war's
+    `weblogic.xml` has one `library-ref`: the shared library **`obremo-srv-ext-common-txn`** (verified on OBBRN
+    14.7.0.8.0, war 8.22.48, jar 8.23.0);
+  - that shared library supplies per-function-code classes `oracle.fsgbu.obremo.services.srv.transaction.service.
+    FC<code>` implementing `IStep`: `StepImpl.getOperation(code)` / `getFinalOperation(code)` look up the Spring bean
+    `"FC" + code` and, when it exists, run its steps (`onCashSubmitTillAcc`, `onFinalSubmit...`, reversal, approval)
+    instead of the common ones; use this for charging, accounting or till handling. The shipped jar holds
+    pass-through samples (for example `FC1401.onCashSubmitTillAcc` logs "custom Here ..." and calls the standard
+    `CashService.onCashSubmitTillAcc`); a function code without an FC class uses the common steps. To add one, add the
+    class to this jar and redeploy the shared library (then restart the transaction service).
 - **New data segment in an existing screen** (example: a fourth segment in 1401):
   1. Run `obx xdl-gen` and generate a UI component (product family Oracle Banking Retail Mid Office; prefix
      `obx-vp` or `obx-ds`). Bind HTML to `self.payload`, use `oj-validation-group`, and save through

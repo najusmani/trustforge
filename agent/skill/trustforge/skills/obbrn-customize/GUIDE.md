@@ -75,7 +75,11 @@ Errors seen on this flow:
 ## B. Other OBBRN extensions (OBX)
 New data segment in an existing screen, new field in a base data segment, per-function-code logic in an extension
 jar, a virtual page combining several transactions: follow reference 32 (sections 3-10) for the OBX commands, the
-registration tables and the deployment order. Present the functional design choices first; generate with the
+registration tables and the deployment order.
+Per-function-code posting logic goes in an `FC<code>` class (implements `IStep`) in the WebLogic shared library
+`obremo-srv-ext-common-txn`: the common teller code (jar inside `obremo-srv-cmn-transaction-services`) runs bean
+`"FC" + code` when it exists (reference 32 section 10). Read the deployed jar first (`javap -c -p`): the shipped FC
+classes are pass-through samples to copy from. Present the functional design choices first; generate with the
 user's OBX `extension_home`; deliver the commands, the generated project changes, the configuration SQL (with
 rollbacks, same rules as A) and the deploy and restart steps.
 
