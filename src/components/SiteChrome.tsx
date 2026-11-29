@@ -49,7 +49,7 @@ export function SiteFooter() {
             {new Date().getFullYear()}.
           </span>
           <span className="footer-small">
-            FLEXCUBE and Oracle Banking Payments are products of{" "}
+            FLEXCUBE, Oracle Banking Payments and Oracle Banking Branch are products of{" "}
             <FooterExt href={SITE.oracleFsUrl}>Oracle Financial Services</FooterExt>. Oracle and FLEXCUBE are registered
             trademarks of Oracle and/or its affiliates; Anthropic is a trademark of Anthropic, PBC. TrustForge is not
             affiliated with or endorsed by Oracle or Anthropic.

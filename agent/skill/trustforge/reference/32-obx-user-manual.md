@@ -233,7 +233,7 @@ Run each from `extension_home` and answer the prompts (product family, service n
     has parent 1401).
   - **After the clone:** restart SMS, Common Core, Branch Common and the adapter service
     (`obremo-srv-adp-adapter-services` caches routing lookups), then log in again.
-  - Check the scripts with `skills/odt-customize/scripts/check_obbrn_clone.py <folder>`.
+  - Check the scripts with `skills/obbrn-customize/scripts/check_obbrn_clone.py <folder>`.
 - **Different logic per function code:**
   - the transaction service code is in the shared library `obremo-srv-cmn-common-txn` (WebLogic `library-ref` in
     `weblogic.xml`);

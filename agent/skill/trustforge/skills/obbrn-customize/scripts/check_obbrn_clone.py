@@ -69,7 +69,9 @@ def main(folder):
     for f, t in clone_files.items():
         for m in re.finditer(r'INSERT\s+INTO\s+\w*\.?SRV_TB_BC_ACTIONS_URL\b(.*?);', t, re.I | re.S):
             body = m.group(1)
-            if re.search(r'\bSELECT\b', body, re.I) and not re.search(r'REPLACE\s*\(\s*url\b', body, re.I):
+            restore = re.search(r'\bFROM\s+\w*_BK\w*', body, re.I)   # a rollback restoring the backup table
+            if re.search(r'\bSELECT\b', body, re.I) and not restore \
+                    and not re.search(r'REPLACE\s*\(\s*url\b', body, re.I):
                 warnings.append(f'urlpath  {f}: action URLs copied without rewriting the function code in the path '
                                 f'(/open/<code>) (L22)')
 

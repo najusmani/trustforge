@@ -1,11 +1,11 @@
 ---
 name: trustforge
-description: Oracle FLEXCUBE UBS 14.6/14.7 ODT (RAD Tool / Development Workbench) customization - new screens and radxml, CUSTOM-layer changes to Oracle KERNEL functions, radxml review against ODT load/save rules, CUSTOM hook packages and release JS, static data and DDL, Silent ODT configs, and ODT questions answered from Oracle's ODT guides. Use for any FLEXCUBE / ODT / radxml / RAD task.
+description: Oracle FLEXCUBE UBS and Oracle Banking Payments 14.6/14.7 ODT (RAD Tool / Development Workbench) customization, and Oracle Banking Branch (OBBRN) 14.7 customization (new teller screens cloned from an existing function code, OBX extensions) - new screens and radxml, CUSTOM-layer changes to Oracle KERNEL functions, radxml review against ODT load/save rules, CUSTOM hook packages and release JS, static data and DDL, Silent ODT configs, and ODT questions answered from Oracle's ODT guides. Use for any FLEXCUBE / OBPM / OBBRN / ODT / radxml / RAD / OBX task.
 ---
 
-# TrustForge: FLEXCUBE ODT customization
+# TrustForge: FLEXCUBE ODT and Oracle Banking Branch customization
 
-This skill folder holds everything needed for FLEXCUBE ODT work. Paths below are relative to this folder.
+This skill folder holds everything needed for FLEXCUBE ODT work and Oracle Banking Branch (OBBRN) customization. Paths below are relative to this folder.
 
 ## Pick the guide for the job
 | Job | Read first |
@@ -15,6 +15,7 @@ This skill folder holds everything needed for FLEXCUBE ODT work. Paths below are
 | CUSTOM hook package (`<MOD>PKS_<FID>_CUSTOM`) or release JS (`<FID>_CUSTOM.js`) | `skills/odt-hook-code/GUIDE.md` |
 | Labels, DDL, launch-form nodes, upload tables, error messages | `skills/odt-static-data/GUIDE.md` |
 | Silent ODT (bulk generation, refresh, SOAP/REST) | `skills/odt-silent/GUIDE.md` |
+| Oracle Banking Branch (OBBRN / OBREMO): new teller screen cloned from a function code, OBBRN errors (RM-AD-RH-01 ...), OBX extensions | `skills/obbrn-customize/GUIDE.md` |
 | A question about ODT | `reference/INDEX.md`, then `reference/00-cheat-sheet.md`, then only the files INDEX.md points to |
 
 Knowledge base: `reference/` (condensed from Oracle's ODT 14.7 guides; `27-radxml-format.md` and
@@ -28,6 +29,8 @@ Run from this folder with `python3 -I`:
 - `skills/odt-radxml/scripts/make_skeleton.py` - rebuild the tag skeleton from other ODT saves
 - `skills/odt-customize/scripts/check_odt_zip.py <FID>_RAD.ZIP [--custom-body <body.sql>]` - check an ODT-generated zip
   before deploy (missing amendable/label/LOV/menu INCs, data sources, ODT's empty CUSTOM body stub)
+- `skills/obbrn-customize/scripts/check_obbrn_clone.py <folder>` - check OBBRN clone scripts before the user runs them
+  (every required table incl. Routing Hub routes, URL path rewrite, PLS-00231); templates in `skills/obbrn-customize/templates/clone/`
 - `skills/odt-hook-code/scripts/check_plsql_body.py <body.sql>` - run on every package body before delivering it
   (declarations after a procedure = PLS-00103, IF/LOOP/parenthesis balance, END names); not a compiler
 
@@ -42,6 +45,9 @@ search it first whenever the user reports an error (an error code such as `ST-AM
   `DESIGN.md`, `CHANGES.md`, `odt-steps.md`, `radxml/`, `db/`, `js/`, `silent/`).
 - Use the release code (patch version) the user typed for every element you tag; never invent one.
 - 14.7.0.6.0 is verified; for 14.6 or other 14.7 patches, say the output is a draft to confirm in ODT.
+- OBBRN jobs: work in `/workspace/odt-work/OBBRN<new code>/`; deliver the clone folder (templates with `params.sql` set,
+  plus any extra scripts) to `/mnt/session/outputs/clone/`. The user runs the scripts and uploads the logs; read them
+  before writing the next step. Never put the bank's IPs, users or schema data into lessons.
 - When the user uploads an ODT-generated zip (`*_RAD.ZIP`), run `check_odt_zip.py` on it (with `--custom-body` pointing at
   the hand-written body you delivered, if any) before giving deploy steps, and report its errors and warnings.
 - New lessons: you cannot change this skill. When you confirm a root cause that `reference/29-lessons-learned.md` does not

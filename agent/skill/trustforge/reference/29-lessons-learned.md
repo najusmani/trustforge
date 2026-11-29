@@ -340,7 +340,7 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
   - reference 32 section 10 now lists the full clone table set, the discovery method and the restarts;
   - before writing a clone, run a read-only scan of **all schemas** for function-code columns (`%FUNC%`, `FID`,
     `SCREEN_CLASS_CODE`) where the source code has rows and the new one has none, instead of trusting a table list;
-  - `skills/odt-customize/scripts/check_obbrn_clone.py <scripts folder>` fails when a clone script set does not
+  - `skills/obbrn-customize/scripts/check_obbrn_clone.py <scripts folder>` fails when a clone script set does not
     touch every required table (proven: it reports `SRV_TM_BC_FUNCTION_INDICATOR_ROUTE_DTLS` and the three others
     missing for the 1499 scripts written before the fix).
 
