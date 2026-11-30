@@ -79,7 +79,7 @@ registration tables and the deployment order.
 Per-function-code posting logic goes in an `FC<code>` class (implements `IStep`) in the WebLogic shared library
 `obremo-srv-ext-common-txn`: the common teller code (jar inside `obremo-srv-cmn-transaction-services`) runs bean
 `"FC" + code` when it exists (reference 32 section 10). Read the deployed jar first (`javap -c -p`): the shipped FC
-classes are pass-through samples to copy from.
+classes are pass-through samples to copy from. Pattern, submit order, multi-leg posting and the Java 11 compile are in reference 32 section 10.
 For OBX UI components (`obx ui --ds` / `--vp`): write the XDL first (syntax in reference 32 section 6) and check
 that it parses; after generation run `python3 -I scripts/check_obx_component.py <component folder>` and fix its
 errors (lesson L24); never run `npm install` in a component, link OBX's bundled packages instead. Present the functional design choices first; generate with the

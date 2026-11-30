@@ -271,6 +271,29 @@ ode_modules` into the component's `node_modules` (directory junctions); `sass` i
     pass-through samples (for example `FC1401.onCashSubmitTillAcc` logs "custom Here ..." and calls the standard
     `CashService.onCashSubmitTillAcc`); a function code without an FC class uses the common steps. To add one, add the
     class to this jar and redeploy the shared library (then restart the transaction service).
+  - **Writing an FC class (verified by compiling against OBBRN 14.7.0.8.0, 2026-11-30):** the sample classes are
+    `@Component` + `@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)`, implement `IStep` and
+    `InitializingBean`, and take their collaborators by `@Autowired` field (`MainModel`, `HeaderDTO`, `Common`,
+    `Utils`, `BranchCommon`, `SMS`, `TillManager`, `AccountingImpl`, `EJLogService`, `ErrorUtils`; `entityManager` is
+    protected). Extending a sample (for example `FCxxxx extends FC1401`) keeps every step and lets you override only
+    what changes (`onCashSubmitTillAcc()`, `onCashReversalTillAcc(AuthorizeTransactionModel)`).
+  - The standard submit order (`CashService.onCashSubmitTillAcc`): `utils.setResponseModel`,
+    `branchCommon.moveWorkDsToMainDs(mainModel, FALSE)`, `setTxnType("T")`, `common.ejId()`, `enrichment`,
+    `validateRole`, balance / function / charge checks, `common.processing()` (errors, warnings, authorisation),
+    `tillManager.tillVaultUpdate(mainModel, "N")`, `AccountingImpl.buildAccounting(...)`, `common.ejTxnLogging`,
+    `utils.buildResponse`.
+  - `buildAccounting` builds ONE Dr / Cr pair from the function's static tags. For several entries in one posting,
+    build `HandOffModel` legs yourself (`module RT`, `amountTag DR_AMT` / `CR_AMT`, `drcrInd D` / `C`, account or GL,
+    ccy, amount, trn code, dates, narration; `fcyAmount` / `exchRate` / `lcyAmount` for FX) in one
+    `AccountingMasterModel` and call the public `accounting.setGLOrAccHandoffLeg(amm)` then
+    `accounting.accountingCall(branchCommon, amm, common.buildHeadersNew())`: one hand-off, all or nothing.
+  - Errors with their own text: `errorUtils.appendErrorWithTypeDesc(code, "E", text)` then
+    `throw new BranchException()` (no message-table row needed).
+  - **Compile with JDK 11 or later (`javac --release 11`)**: the product jars inside the war are class version 55
+    (Java 11) although the sample FC classes are 52; a Java 8 `javac` fails with "class file has wrong version 55.0".
+    Classpath: the extension jar, the war's `WEB-INF/lib/*` (with `obremo-srv-cmn-common-txn` and
+    `obremo-srv-cmn-utility`) and `WEB-INF/classes`. Package by adding the class to a copy of the deployed extension
+    jar.
 - **New data segment in an existing screen** (example: a fourth segment in 1401):
   1. Run `obx xdl-gen` and generate a UI component (product family Oracle Banking Retail Mid Office; prefix
      `obx-vp` or `obx-ds`). Bind HTML to `self.payload`, use `oj-validation-group`, and save through
