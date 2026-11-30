@@ -14,6 +14,8 @@ Checks:
   harness    the component's node_modules lacks the harness packages (express, gulp, sass ...): `npm install` fails on
              Oracle-internal eslint-config-plato; link OBX's bundled node-v18 node_modules instead (sass is bundled
              flattened: link node_modules\\sass\\sass and add node_modules\\sass to NODE_PATH)
+  jetif      oj-bind-if / oj-bind-for-each inside oj-form-layout: "Cannot find closing comment tag" (lesson L25)
+  jetbtn     conditional oj-bind-text inside oj-button: label never changes, use label="[[...]]" (lesson L25)
   csroot     startCS.js serves /components from ..\\component-server\\components but that folder is missing (the install
              keeps base components in component-server\\js\\components): the harness cannot load scc / common bundles
 """
@@ -59,6 +61,29 @@ def main(root):
                           f'(TypeError in parseBeforeSave / parseForEditable)')
     if not any(e.startswith('ident') for e in errors):
         oks.append(f'ident    {len(files)} JS file(s), no hyphenated identifiers')
+
+    # JET view patterns that break at run time (lesson L25)
+    src = os.path.join(root, 'src') if os.path.isdir(os.path.join(root, 'src')) else root
+    for d, _, fs in os.walk(src):
+        for f in fs:
+            if not f.endswith('.html'):
+                continue
+            path = os.path.join(d, f)
+            rel = os.path.relpath(path, root)
+            with open(path, encoding='utf-8', errors='replace') as h:
+                html = re.sub(r'<!--.*?-->', '', h.read(), flags=re.S)
+            for block in re.findall(r'<oj-form-layout\b.*?</oj-form-layout>', html, flags=re.S):
+                inner = re.sub(r'<oj-form-layout\b', '', block[1:], count=0)
+                if '<oj-bind-if' in inner or '<oj-bind-for-each' in inner:
+                    errors.append(f'jetif    {rel}: oj-bind-if / oj-bind-for-each inside oj-form-layout; when it is removed '
+                                  f'JET fails "Cannot find closing comment tag" and the change is lost. Put the '
+                                  f'conditional fields in their own oj-form-layout inside the oj-bind-if')
+                    break
+            for m in re.finditer(r'<oj-button\b[^>]*>(.*?)</oj-button>', html, flags=re.S):
+                body = m.group(1)
+                if re.search(r'<oj-bind-text[^>]*value="\[\[[^"]*\?', body):
+                    warnings.append(f'jetbtn   {rel}: oj-button with a conditional oj-bind-text label; oj-button reads '
+                                    f'its text once, so the label does not change. Use label="[[...]]" instead')
 
     if os.path.exists(os.path.join(root, 'startCS.js')) or os.path.exists(os.path.join(root, 'gulpfile.js')):
         nm = os.path.join(root, 'node_modules')

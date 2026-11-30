@@ -32,6 +32,7 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L22 | OBBRN clone script stops with "already exists" for the new function code (e.g. 1499) although it was never created | The OBX example function code is pre-seeded in some environments (incomplete action URLs, static tags) |
 | L23 | OBBRN: a cloned screen opens and loads but Save fails with `GCS-COM-016 Error Message Doesn't Exist for this Error Code` (PUT `cmc-additional-attributes-services/additionalattributes`, `uiKey fsgbu-ob-cmn-ds-additional-fields@<new>`) | The Additional Details data segment has no definition for the new code: `CMC_TM/TW_ADDT_ATTR_MASTER` are keyed by `<component>@<function code>`, which a function-code column search cannot see |
 | L24 | OBX UI component: `npm start` / `node startCS.js` fails `Cannot find module 'express'` (or `Local modules not found ... Try running: npm install`), `npm install` fails `notarget` (`eslint-config-plato`); or the generated data segment does not load / save | OBX 14.7 harness expects its bundled packages to be linked (not installed); generated code has a hyphenated JS identifier and calls the plain `payload` object as a function |
+| L25 | OBX / JET UI: changing a type that hides fields loses the change (Edit loads nothing); console `Cannot find closing comment tag to match: ko if:<name>`; or a button label never changes | `oj-bind-if` inside `oj-form-layout` (the layout moves its children); dynamic `oj-bind-text` inside `oj-button` (read once) |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -403,6 +404,20 @@ ode_modules`, but its `sass` there is flattened (the
 - **Prevention:** `skills/obbrn-customize/scripts/check_obx_component.py <component>` (proven: 2 errors on the code as
   OBX generated it, 0 after the fixes; warnings for missing harness links and the component-server path); reference
   32 section 6; obbrn-customize section B.
+
+## L25 - OBX / JET UI: conditional fields in a form layout, dynamic button labels
+- **Seen:** OBBRN 14.7 batch data segment `obx-ds-batch-1599` (Oracle JET 17.0.2, OBX harness), 2026-11-30. Editing an
+  entry of another type (form in FX mode, entry is a cash deposit) left the form empty; the console showed `Uncaught
+  Error: Cannot find closing comment tag to match: ko if:entryIsFx`. The Add Entry button kept its text in edit mode.
+- **Cause:** `oj-form-layout` rearranges its children into its own wrappers, so the Knockout comment pair that an
+  `oj-bind-if` (or `oj-bind-for-each`) leaves behind no longer matches when the block is removed; the binding update
+  throws and the rest of the change is lost. `oj-button` takes its text child as the label once, so an
+  `oj-bind-text` with a condition inside it does not update.
+- **Fix:** no `oj-bind-if` / `oj-bind-for-each` as a child of `oj-form-layout`: give each conditional group its own
+  `oj-form-layout` inside the `oj-bind-if`, or keep the field and bind `disabled` / `required`. Dynamic button text:
+  `label="[[...]]"` on the `oj-button`.
+- **Prevention:** `check_obx_component.py` rules `jetif` (error) and `jetbtn` (warning); proven on the two patterns as
+  first written (1 error, 1 warning) and 0 / 0 on the fixed component.
 
 ---
 

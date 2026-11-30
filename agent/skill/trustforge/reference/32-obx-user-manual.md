@@ -143,6 +143,10 @@ ode_modules` into the component's `node_modules` (directory junctions); `sass` i
 - **Generated code to fix before use:** a hyphenated component name can produce an invalid JS identifier in
   `model/*-model.js`; generated `parseBeforeSave` / `parseForEditable` call the plain `payload` object as a function;
   `obx ui --ds` ignores the XDL child entity. Check with `skills/obbrn-customize/scripts/check_obx_component.py`.
+- **JET patterns to avoid when hand-building a component (lesson L25):** no `oj-bind-if` / `oj-bind-for-each` directly
+  inside `oj-form-layout` (give the conditional group its own form layout inside the `oj-bind-if`); a button whose text
+  changes takes `label="[[...]]"`, not an `oj-bind-text` child. For a batch of lines, Oracle's teller screens (Multi BC
+  Issuance) use an Entry Details form with Add Entry and a table of the added entries, not an inline editable grid.
 - **XDL syntax** (from the generator's grammar): `entity Name {` fields `name String|int|long|float [required]
   size(n) default()` optionally followed by ` amount`, ` date`, ` text-area`, ` switch`, ` clob`,
   ` dropdown [{CODE:Label}{CODE:Label}]`, ` lov {id(f) title(t) endpoint(svc.method)}` `}`, then
