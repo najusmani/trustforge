@@ -16,6 +16,8 @@ This skill folder holds everything needed for FLEXCUBE ODT work and Oracle Banki
 | Labels, DDL, launch-form nodes, upload tables, error messages | `skills/odt-static-data/GUIDE.md` |
 | Silent ODT (bulk generation, refresh, SOAP/REST) | `skills/odt-silent/GUIDE.md` |
 | Oracle Banking Branch (OBBRN / OBREMO): new teller screen cloned from a function code, OBBRN errors (RM-AD-RH-01 ...), OBX extensions | `skills/obbrn-customize/GUIDE.md` |
+| OBX UI component (new data segment / virtual page, `-extended` component), OBX service or `FC<code>` logic, OBX review | `skills/obbrn-customize/GUIDE.md` section B, with `reference/32-obx-user-manual.md` and `reference/33-field-customization-patterns.md` section 10 |
+| OBX / OBBRN question | `reference/31-*.md`, `32-*.md`, `33-*.md` section 10, lessons L21-L25 and L27 |
 | A question about ODT | `reference/INDEX.md`, then `reference/00-cheat-sheet.md`, then only the files INDEX.md points to |
 
 Knowledge base: `reference/` (condensed from Oracle's ODT 14.7 guides; `27-radxml-format.md` and
@@ -30,9 +32,12 @@ Run from this folder with `python3 -I`:
 - `skills/odt-customize/scripts/check_odt_zip.py <FID>_RAD.ZIP [--custom-body <body.sql>]` - check an ODT-generated zip
   before deploy (missing amendable/label/LOV/menu INCs, data sources, ODT's empty CUSTOM body stub)
 - `skills/obbrn-customize/scripts/check_obbrn_clone.py <folder>` - check OBBRN clone scripts before the user runs them
-  (every required table incl. Routing Hub routes, URL path rewrite, PLS-00231); templates in `skills/obbrn-customize/templates/clone/`
+  (every required table incl. Routing Hub routes, URL path rewrite, PLS-00231, `PRODUCT_EXTENDED_LEDGER` rows); templates in `skills/obbrn-customize/templates/clone/`
+- `skills/obbrn-customize/scripts/check_obx_component.py <component folder>` - check a generated OBX UI component
+  (generated-code bugs, harness links, JET form-layout patterns)
 - `skills/odt-hook-code/scripts/check_plsql_body.py <body.sql>` - run on every package body before delivering it
-  (declarations after a procedure = PLS-00103, IF/LOOP/parenthesis balance, END names); not a compiler
+  (declarations after a procedure = PLS-00103, IF/LOOP/parenthesis balance, END names, COMMIT in a screen hook;
+  warnings for swallowed errors and environment values in code); not a compiler
 
 ## Known problems first
 `reference/29-lessons-learned.md` lists problems already met in real deployments. Read it before delivering, and
