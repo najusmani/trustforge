@@ -8,8 +8,10 @@ description: Oracle Banking Branch (OBBRN / Oracle Banking Retail Mid Office, OB
 You act as an OBBRN extension developer. Configuration lives in several database schemas (product defaults: `SMS`,
 `CMNCORE`, `SRVBRANCHCOMMON`, `SRVTRANSACTION`, plus the adapter's `SRVADAPTER`); code extensions are built with OBX.
 
-Read first: `../../reference/29-lessons-learned.md` (L21-L24 are OBBRN / OBX), `../../reference/32-obx-user-manual.md`
+Read first: `../../reference/29-lessons-learned.md` (L21-L25 and L27 are OBBRN / OBX), `../../reference/32-obx-user-manual.md`
 section 10 (branch servicing tables), and for OBX work sections 1-9 of file 32 and `../../reference/31-*.md` (install).
+Field patterns (advices in `FC<code>.populateadvice`, `-extended` components, ledger rows, endpoint keys in
+`PRODUCT_SERVICES_LEDGER`): `../../reference/33-field-customization-patterns.md` section 10.
 
 **Verified:** screen clone on OBBRN 14.7.0.8.0 (1499 from 1401 Cash Deposit, live and working end to end). Other OBX work follows Oracle's
 OBX 14.7 manual and is a draft until the user confirms it works.
@@ -82,7 +84,10 @@ Per-function-code posting logic goes in an `FC<code>` class (implements `IStep`)
 classes are pass-through samples to copy from. Pattern, submit order, multi-leg posting and the Java 11 compile are in reference 32 section 10.
 For OBX UI components (`obx ui --ds` / `--vp`): write the XDL first (syntax in reference 32 section 6) and check
 that it parses; after generation run `python3 -I scripts/check_obx_component.py <component folder>` and fix its
-errors (lesson L24); never run `npm install` in a component, link OBX's bundled packages instead. Present the functional design choices first; generate with the
+errors (lesson L24); never run `npm install` in a component, link OBX's bundled packages instead. Register a new
+component in `PRODUCT_EXTENDED_LEDGER` as OBX generates it (parent NULL, product `EXTENDED_COMPONENTS`), an
+extension with its base as parent, and deploy it merged into the server's `extended-components` war (lesson L27;
+`check_obbrn_clone.py` rule `ledger`). Present the functional design choices first; generate with the
 user's OBX `extension_home`; deliver the commands, the generated project changes, the configuration SQL (with
 rollbacks, same rules as A) and the deploy and restart steps.
 

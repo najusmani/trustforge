@@ -56,8 +56,13 @@ Prefer the user's existing idioms from their kernel/cluster code where they diff
   give the `USER_SOURCE` query that proves the delivered body is the compiled one (lessons L5, L6).
 - **Before delivering any package body, run** `python3 -I scripts/check_plsql_body.py <body.sql>` and fix every ERROR:
   declaration order, IF/LOOP/parenthesis balance per subprogram, matching `END <name>;`, body-only functions used
-  inside SQL (PLS-00231: keep the `.spc` next to the body; assign the result to a local variable first). It does not replace the
-  compiler; say so, and ask the user for the compile result.
+  inside SQL (PLS-00231: keep the `.spc` next to the body; assign the result to a local variable first), and no
+  `COMMIT` / `ROLLBACK` in a screen hook package outside an autonomous-transaction log procedure (L26). Clear its
+  WARNs too: `swallow` (a `WHEN OTHERS` that loses the error: raise, return FALSE or set the error code; mark a
+  deliberately non-fatal handler `-- tf-ok: <reason>`) and `envhard` (DB links, wallet paths, URLs, directory paths:
+  `CSTB_PARAM` or a synonym). It does not replace the compiler; say so, and ask the user for the compile result.
+- Batches, outside service calls, trigger + scheduler hand-offs, module `_CUSTOM` packages and release packaging:
+  follow the field patterns in `../../reference/33-field-customization-patterns.md`.
 
 ## Release JavaScript `<FID>_CUSTOM.js`
 - Not generated; developer creates it. Functions are named with the layer suffix: `fnPreLoad_CUSTOM()`, `fnPostLoad_CUSTOM()`, `fnPreNew_CUSTOM()`, `fnPostNew_CUSTOM()` and other `fnPre<Action>_CUSTOM` / `fnPost<Action>_CUSTOM` handlers; CUSTOM overrides same-named KERNEL/CLUSTER functions.

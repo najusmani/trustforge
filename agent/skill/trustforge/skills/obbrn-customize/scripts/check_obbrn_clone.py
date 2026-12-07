@@ -12,6 +12,7 @@ Checks (each maps to a lesson in reference/29-lessons-learned.md):
   urlpath    action URLs are copied with the function code in their path rewritten (/open/<code>)  (L22)
   plsql      no function declared in a PL/SQL block is called inside a SQL statement (PLS-00231)
   data       no transaction-data table is copied (CMC_TB_ADDT_ATTR_DATA)                         (L23)
+  ledger     PRODUCT_EXTENDED_LEDGER: an extended component is not its own parent; no schema prefix (L27)
 """
 import os
 import re
@@ -48,9 +49,28 @@ def strip_comments(sql):
     return re.sub(r'--[^\n]*', ' ', sql)
 
 
+def split_top(s):
+    """Split a VALUES / SELECT list on commas outside quotes and parentheses."""
+    out, cur, depth, q = [], '', 0, False
+    for ch in s:
+        if ch == "'":
+            q = not q
+        elif not q and ch == '(':
+            depth += 1
+        elif not q and ch == ')':
+            depth -= 1
+        elif not q and ch == ',' and depth == 0:
+            out.append(cur.strip())
+            cur = ''
+            continue
+        cur += ch
+    out.append(cur.strip())
+    return out
+
+
 def main(folder):
     errors, warnings, oks = [], [], []
-    files = sorted(f for f in os.listdir(folder) if f.lower().endswith('.sql'))
+    files = sorted(f for f in os.listdir(folder) if f.lower().endswith(('.sql', '.inc')))
     if not files:
         print(f'No .sql files in {folder}')
         return 1
@@ -100,6 +120,29 @@ def main(folder):
                     errors.append(f'plsql    {f}: local PL/SQL function {fn} used inside a SQL statement '
                                   f'(PLS-00231); write the expression inline')
                     break
+
+    # ledger: OBX extended components (lesson L27, reference 33 section 10)
+    for f, t in texts.items():
+        for m in re.finditer(r'INSERT\s+INTO\s+("?\w+"?\.)?"?PRODUCT_EXTENDED_LEDGER"?\s*\(([^)]*)\)\s*'
+                             r'(?:VALUES\s*\((.*?)\)\s*;|SELECT\b(.*?)\bFROM\b)', t, re.I | re.S):
+            cols = [c.strip().strip('"').upper() for c in m.group(2).split(',')]
+            vals = split_top(m.group(3) or m.group(4))
+            row = dict(zip(cols, vals))
+            cca, parent = row.get('CCA_NAME', '').strip("'"), row.get('PARENT_CCA_NAME', '').strip("'")
+            if cca and cca == parent:
+                if cca.endswith('-extended'):
+                    fix = f'an extension names the base component it extends ({cca[:-len("-extended")]})'
+                else:
+                    fix = ("a new component has PARENT_CCA_NAME NULL and PRODUCT_NAME 'EXTENDED_COMPONENTS', as the "
+                           "OBX generator's db/ui-config/config_extended.sql writes it")
+                errors.append(f'ledger   {f}: PRODUCT_EXTENDED_LEDGER row for {cca} names itself as PARENT_CCA_NAME; '
+                              f'{fix} (L27)')
+            elif cca and parent and parent.upper() != 'NULL' and not cca.startswith(parent):
+                warnings.append(f'ledger   {f}: extended component {cca} does not start with its parent {parent} '
+                                f'(convention <base>-extended); check the parent name (L27)')
+            if m.group(1):
+                warnings.append(f'ledger   {f}: PRODUCT_EXTENDED_LEDGER is prefixed with schema {m.group(1).strip(".")}; '
+                                f'the UI config schema name differs per environment: run the script as its owner')
 
     for o in oks:
         print('OK    ', o)

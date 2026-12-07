@@ -33,6 +33,8 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L23 | OBBRN: a cloned screen opens and loads but Save fails with `GCS-COM-016 Error Message Doesn't Exist for this Error Code` (PUT `cmc-additional-attributes-services/additionalattributes`, `uiKey fsgbu-ob-cmn-ds-additional-fields@<new>`) | The Additional Details data segment has no definition for the new code: `CMC_TM/TW_ADDT_ATTR_MASTER` are keyed by `<component>@<function code>`, which a function-code column search cannot see |
 | L24 | OBX UI component: `npm start` / `node startCS.js` fails `Cannot find module 'express'` (or `Local modules not found ... Try running: npm install`), `npm install` fails `notarget` (`eslint-config-plato`); or the generated data segment does not load / save | OBX 14.7 harness expects its bundled packages to be linked (not installed); generated code has a hyphenated JS identifier and calls the plain `payload` object as a function |
 | L25 | OBX / JET UI: changing a type that hides fields loses the change (Edit loads nothing); console `Cannot find closing comment tag to match: ko if:<name>`; or a button label never changes | `oj-bind-if` inside `oj-form-layout` (the layout moves its children); dynamic `oj-bind-text` inside `oj-button` (read once) |
+| L26 | EOD batch, trigger or screen reports success but nothing was done (no error anywhere); or a failed save leaves some rows written | `WHEN OTHERS` that only logs and returns; `COMMIT` inside a screen hook; environment values (DB link, wallet, URL, path) in code |
+| L27 | OBX `-extended` component never takes effect (base behaviour unchanged); or other custom components vanish after deploying a new one | `PRODUCT_EXTENDED_LEDGER` row names itself as parent; a war with only the new component replaced the server's `extended-components` |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -418,6 +420,49 @@ ode_modules`, but its `sass` there is flattened (the
   `label="[[...]]"` on the `oj-button`.
 - **Prevention:** `check_obx_component.py` rules `jetif` (error) and `jetbtn` (warning); proven on the two patterns as
   first written (1 error, 1 warning) and 0 / 0 on the fixed component.
+
+## L26 - Errors swallowed, commits in hooks, environment values in code (field review)
+- **Seen:** review of about 30 customization units written by bank developers on FCUBS / OBPM / OBBRN 14.7 (EOD
+  batches, screen hooks, triggers with scheduler jobs, outside service calls), 2026-12-07. Reference 33.
+- **Symptom:** a custom EOD batch shows as completed with nothing processed; a trigger-fed hand-off silently misses
+  instruments; an outside service is down and nobody notices; after a failed save some custom rows remain; code
+  breaks after a database refresh or in DR.
+- **Cause:**
+  - `WHEN OTHERS THEN Dbg(...); RETURN;` (or `DBMS_OUTPUT.PUT_LINE`, `NULL`) with no error code: `FN_RUN_BATCH`,
+    the screen framework and the trigger's statement all see success; `DBMS_OUTPUT` is never read on a server;
+  - `COMMIT` in a screen hook package (`<MOD>PKS_<FID>_CUSTOM`): the framework commits or rolls back the whole
+    request, so a commit in the middle keeps half of it when a later step fails;
+  - `table@link.domain`, `UTL_HTTP.SET_WALLET('file:/...')`, literal URLs and `CREATE DIRECTORY ... AS '/path'`
+    in the code itself.
+- **Fix:** in a batch set `p_Errcode` and return / raise; in a hook return FALSE with the error logged
+  (`Pr_Log_Error`, `Ovpkss.Pr_Appendtbl`); let trigger errors surface, or write the failure to the outbox row; a
+  handler that is deliberately non-fatal says why (`-- tf-ok: <reason>`). Remove commits from hooks; anything that
+  must survive a rollback (a service request / response log) goes in its own `PRAGMA AUTONOMOUS_TRANSACTION`
+  procedure. Environment values go in `CSTB_PARAM`, synonyms and the installer's environment script.
+- **Prevention:** `skills/odt-hook-code/scripts/check_plsql_body.py` rules `commit` (error) and `swallow` /
+  `envhard` (warnings). Proven on the field units: 2 `commit` errors (a signature upload hook committing each image
+  row), 75 `swallow` and 28 `envhard` warnings; on TrustForge's own delivered bodies no new error. The same run
+  removed old false positives (`order` on standalone procedures and DDL, `ends` after a bare `END;`).
+
+## L27 - OBX extended components: ledger parent and the shared war
+- **Seen:** field units for OBBRN 14.7 (amount rounding and charge waiver extensions) and TrustForge's own 1599 data
+  segment, 2026-12-07.
+- **Symptom:** an `-extended` component is deployed but the base screen behaves as before; or, after deploying a
+  new component, other customized screens lose their behaviour.
+- **Cause:**
+  - the UI loads an extension for the base named in `PARENT_CCA_NAME`; a row whose parent is the extended
+    component itself attaches it to nothing. TrustForge's 1599 `c40` copied such a row as if it were the pattern
+    for new components;
+  - all custom components live in one `extended-components` war on the UI server; a war built with only the new
+    component replaces the others.
+- **Fix:** extension: `CCA_NAME = '<base>-extended'`, `PARENT_CCA_NAME = '<base>'`, `PRODUCT_NAME 'OBX'`. New
+  component: `PARENT_CCA_NAME` NULL, `PRODUCT_NAME 'EXTENDED_COMPONENTS'`, as OBX writes it in
+  `<component>\db\ui-config\config_extended.sql`. No schema prefix on the table (the UI config schema name differs
+  per environment). Build the war from the server's copy plus the new component folder and diff before deploying.
+- **Prevention:** `skills/obbrn-customize/scripts/check_obbrn_clone.py` rule `ledger` (error on a self-parent row,
+  warnings for a parent that is not the extension's base and for a schema prefix); proven: 1 error on the field FX
+  unit, 1 on the 1599 `c40` as first written, 0 after the fix and 0 on OBX's generated script. Reference 33
+  section 10; obbrn-customize section B.
 
 ---
 
