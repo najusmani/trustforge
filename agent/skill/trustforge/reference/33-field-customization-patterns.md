@@ -94,6 +94,8 @@ To expose a screen (e.g. a query of signatures) to another system: generate the 
 the generated `<Service>.war`. See reference 21.
 
 ## 8. Release JavaScript
+- How the framework calls the hooks (order, `return true`, swallowed errors, event names): reference 34 section 3,
+  lesson L28, `check_release_js.py`.
 - `fnPreLoad_CVS_<CALLFORM>_CUSTOM(screenArgs)` / `fnPostLoad_CVS_<CALLFORM>_CUSTOM` pass values into a call form.
 - Browser calls to outside systems (document management) from `<FID>_CUSTOM.js` were common. Problem seen: a
   `fetch` started in `fnPreSave_CUSTOM` that returns `true` at once, so the record is saved whether or not the

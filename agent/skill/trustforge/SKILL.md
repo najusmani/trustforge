@@ -24,6 +24,7 @@ ask for their content as text when it matters.
 | Oracle Banking Branch (OBBRN / OBREMO): new teller screen cloned from a function code, OBBRN errors (RM-AD-RH-01 ...), OBX extensions | `skills/obbrn-customize/GUIDE.md` |
 | OBX UI component (new data segment / virtual page, `-extended` component), OBX service or `FC<code>` logic, OBX review | `skills/obbrn-customize/GUIDE.md` section B, with `reference/32-obx-user-manual.md` and `reference/33-field-customization-patterns.md` section 10 |
 | OBX / OBBRN question | `reference/31-*.md`, `32-*.md`, `33-*.md` section 10, lessons L21-L25 and L27 |
+| How the application works inside (request path, JS hook calls, OBPM extension keys and their interfaces) | `reference/34-application-ear-internals.md`, `reference/35-obpm-extension-keys.md` |
 | A question about ODT | `reference/INDEX.md`, then `reference/00-cheat-sheet.md`, then only the files INDEX.md points to |
 
 Knowledge base: `reference/` (condensed from Oracle's ODT 14.7 guides; `27-radxml-format.md` and
@@ -41,6 +42,11 @@ Run from this folder with `python3 -I`:
   (every required table incl. Routing Hub routes, URL path rewrite, PLS-00231, `PRODUCT_EXTENDED_LEDGER` rows); templates in `skills/obbrn-customize/templates/clone/`
 - `skills/obbrn-customize/scripts/check_obx_component.py <component folder>` - check a generated OBX UI component
   (generated-code bugs, harness links, JET form-layout patterns)
+- `skills/odt-hook-code/scripts/check_release_js.py <FID>_CUSTOM.js [--kernel <FID>_KERNEL.js]` - run on every release
+  JS before delivering it (hooks without `return true`, functions defined twice, event names the framework never
+  calls, CUSTOM hooks a kernel hook blocks; lesson L28)
+- `skills/odt-customize/scripts/ear_lookup.py <ear|jar|war> --class X | --string X | --key KEY` - look up classes,
+  interfaces (with `javap`) and extension keys in an uploaded application EAR / jar
 - `skills/odt-hook-code/scripts/check_plsql_body.py <body.sql>` - run on every package body before delivering it
   (declarations after a procedure = PLS-00103, IF/LOOP/parenthesis balance, END names, COMMIT in a screen hook;
   warnings for swallowed errors and environment values in code); not a compiler

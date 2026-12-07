@@ -35,6 +35,7 @@ data, account numbers, environment URLs or credentials in a lesson: only ODT/FLE
 | L25 | OBX / JET UI: changing a type that hides fields loses the change (Edit loads nothing); console `Cannot find closing comment tag to match: ko if:<name>`; or a button label never changes | `oj-bind-if` inside `oj-form-layout` (the layout moves its children); dynamic `oj-bind-text` inside `oj-button` (read once) |
 | L26 | EOD batch, trigger or screen reports success but nothing was done (no error anywhere); or a failed save leaves some rows written | `WHEN OTHERS` that only logs and returns; `COMMIT` inside a screen hook; environment values (DB link, wallet, URL, path) in code |
 | L27 | OBX `-extended` component never takes effect (base behaviour unchanged); or other custom components vanish after deploying a new one | `PRODUCT_EXTENDED_LEDGER` row names itself as parent; a war with only the new component replaced the server's `extended-components` |
+| L28 | Release JS: a CUSTOM validation never blocks Save; or Save / New / row add does nothing, with no message; or a `_CUSTOM` hook never runs | The framework swallows hook errors and misspelt names; a hook without `return true` stops the step; a kernel hook without a return blocks the later layers; a function defined twice keeps only the last |
 | L7 | `PLS-00231: function '<NAME>' may not be used in SQL` with `ORA-00904: "<NAME>": invalid identifier` compiling a package body | A function declared only in the body (not the spec) called inside a SQL statement |
 
 ---
@@ -463,6 +464,28 @@ ode_modules`, but its `sass` there is flattened (the
   warnings for a parent that is not the extension's base and for a schema prefix); proven: 1 error on the field FX
   unit, 1 on the 1599 `c40` as first written, 0 after the fix and 0 on OBX's generated script. Reference 33
   section 10; obbrn-customize section B.
+
+## L28 - Release JS hooks: swallowed errors, missing returns, blocked layers
+- **Seen:** reading the FCJ web framework in a 14.7 application EAR (`ExtensibleUtil.js`, `ExtFuncs.js`) and the
+  release JS of field customization units, 2026-12-07.
+- **Symptom:** a check written in `fnPreSave_CUSTOM` never stops a save; or Save, New or a row add silently does
+  nothing; or a `_CUSTOM` hook never runs although its name looks right.
+- **Cause:** the framework calls `<event>_KERNEL`, `_CLUSTER`, `_CUSTOM` in that order through
+  `try { new Function(...) } catch (e) {}`:
+  - an exception or a misspelt function name is swallowed and the step continues as if the hook passed;
+  - a result that is not true (including `undefined` from a hook with no `return`) stops the step with no message
+    and skips the later layers. Oracle's own kernel JS has hooks without a return (for example
+    `fnPostExecuteQuery_KERNEL` in `SVDCOIMG_KERNEL.js`), so the CUSTOM hook for that event never runs;
+  - a function defined twice in a file keeps only the last definition (a field unit had `fnPreSave_CUSTOM` twice);
+    `_KERNEL` functions written in a CUSTOM file replace Oracle's hook (seen in a field unit).
+- **Fix:** end every hook with `return true;` (`return false;` only to stop on purpose); catch errors inside the hook,
+  show them and return false; check the kernel JS for the event and use another event when its kernel hook returns
+  nothing; one definition per function; only `_CUSTOM` names in a CUSTOM file. Reference 34 section 3 lists the
+  events the framework calls.
+- **Prevention:** `skills/odt-hook-code/scripts/check_release_js.py` rules `noreturn` (error for `fnPre*`, warning
+  otherwise), `dup`, `event` (name the framework never calls), `layer`, and `blocked` with `--kernel`. Proven: 1
+  `dup` error and 2 `layer` warnings on the field units' JS, 0 on TrustForge's IFDATMMN and PMDCLMTS JS, `blocked`
+  fires on a test hook against `SVDCOIMG_KERNEL.js`.
 
 ---
 

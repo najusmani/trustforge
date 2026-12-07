@@ -166,6 +166,9 @@ user chooses. Copy the pattern of a similar shipped screen (for a customer-keyed
   `PMEntities`, `PMKernelDao`). `javap -p` gives signatures; `javap -c` on the caller shows how a hook's result is used.
 
 ## 5. OBPM-specific: Java processing hooks (`PMTM_EXTENSION_CLASSES`)
+**All 499 keys of the 14.7 EAR with their interfaces: reference 35.** How the lookup works and how to read an
+interface from the user's EAR: reference 34 section 4 and `skills/odt-customize/scripts/ear_lookup.py`.
+
 - **Mechanism.** Payment processing calls Java extension points by **KEY**. The table `PMTM_EXTENSION_CLASSES (KEY,
   CLASS_NAME)` maps a key to the implementing class.
   - The bank writes a class implementing the hook interface. The shipped example is

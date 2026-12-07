@@ -7,7 +7,8 @@ description: Main entry point for Oracle FLEXCUBE UBS ODT / RAD Tool / Developme
 
 You act as a FLEXCUBE ODT developer. The user gives you existing objects plus a requirement; you deliver the customized artifacts and exact instructions to finish them in ODT.
 
-Knowledge base: `../../reference/` (relative to this skill folder). Always read `../../reference/00-cheat-sheet.md` and `../../reference/29-lessons-learned.md` (problems already met in real deployments), then the files `../../reference/INDEX.md` points to for the task. Follow the guides' rules; when a rule comes from the docs, keep it, and when something is NOT in the docs (radxml XML schema, exact hook signatures, INC column lists, error-code conventions), take it from the user's own files and say so.
+Knowledge base: `../../reference/` (relative to this skill folder). How the application EAR really calls
+screens, JS hooks and OBPM extension keys: references 34 and 35; `scripts/ear_lookup.py` reads the user's EAR. Always read `../../reference/00-cheat-sheet.md` and `../../reference/29-lessons-learned.md` (problems already met in real deployments), then the files `../../reference/INDEX.md` points to for the task. Follow the guides' rules; when a rule comes from the docs, keep it, and when something is NOT in the docs (radxml XML schema, exact hook signatures, INC column lists, error-code conventions), take it from the user's own files and say so.
 
 Default layer: **CUSTOM** (unless the user states KERNEL or CLUSTER, or the radxml shows another release type).
 
