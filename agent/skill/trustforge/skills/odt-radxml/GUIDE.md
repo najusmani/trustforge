@@ -1,6 +1,6 @@
 ---
 name: odt-radxml
-description: Design, edit and review FLEXCUBE ODT radxml (<FUNCTION_ID>_RAD.xml) screen definitions - data sources, blocks, fields, screens/tabs/sections/partitions, field sets, LOVs, call/launch forms, actions, summary, preferences. Use when designing a new FLEXCUBE screen, customizing an existing radxml, producing ODT click-by-click steps, or reviewing a radxml against ODT rules.
+description: Design, edit and review FLEXCUBE ODT radxml (FUNCTIONID_RAD.xml) screen definitions - data sources, blocks, fields, screens/tabs/sections/partitions, field sets, LOVs, call/launch forms, actions, summary, preferences. Use when designing a new FLEXCUBE screen, customizing an existing radxml, producing ODT click-by-click steps, or reviewing a radxml against ODT rules.
 ---
 
 # Radxml design, edit and review

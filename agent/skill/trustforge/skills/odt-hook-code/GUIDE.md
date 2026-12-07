@@ -1,6 +1,6 @@
 ---
 name: odt-hook-code
-description: Write FLEXCUBE ODT release-specific code - CUSTOM (or KERNEL/CLUSTER) hook packages <MOD>PKS_<FID>_CUSTOM spc/sql and release JavaScript <FID>_CUSTOM.js - for validations, defaulting, query changes, upload logic, subsystem pickup, custom action codes and skipping lower-layer logic. Use when a FLEXCUBE customization needs backend PL/SQL or front-end JS.
+description: Write FLEXCUBE ODT release-specific code - CUSTOM (or KERNEL/CLUSTER) hook packages MODPKS_FID_CUSTOM spc/sql (module code + function id) and release JavaScript FID_CUSTOM.js - for validations, defaulting, query changes, upload logic, subsystem pickup, custom action codes and skipping lower-layer logic. Use when a FLEXCUBE customization needs backend PL/SQL or front-end JS.
 ---
 
 # Hook packages and release JavaScript
