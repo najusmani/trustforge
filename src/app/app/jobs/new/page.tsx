@@ -80,16 +80,17 @@ export default async function NewJobPage({
               minLength={5}
               maxLength={20000}
               rows={6}
-              placeholder="For example: Add a sixth charge to IFDATMMN (ARC maintenance), same as charge 5."
+              placeholder="For example: Add a sixth charge to IFDATMMN (ARC maintenance), same as charge 5. Or: Build the attached FSD."
             />
           </div>
 
           <div className="field">
-            <label htmlFor="files">Files (radxml, DDL or DESC output, packages, JS, UIXML, INCs)</label>
+            <label htmlFor="files">Files: your FSD or BRD (Word or PDF), and the objects (radxml, DDL or DESC output, packages, JS, UIXML, INCs)</label>
             <input className="input file-input" id="files" name="files" type="file" multiple />
             <span style={{ fontSize: 13, color: "var(--text-3)" }}>
-              Up to {UPLOAD_LIMITS.maxFiles} files and {UPLOAD_LIMITS.maxTotalBytes / 1024 / 1024} MB per send. You can add
-              more files later in the conversation.
+              With an FSD or BRD, TrustForge works from its sections and asks only what it leaves open. Text and tables
+              are read; describe screenshots in words. Up to {UPLOAD_LIMITS.maxFiles} files and{" "}
+              {UPLOAD_LIMITS.maxTotalBytes / 1024 / 1024} MB per send; you can add more later in the conversation.
             </span>
           </div>
 

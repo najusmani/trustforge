@@ -7,6 +7,12 @@ description: Oracle FLEXCUBE UBS and Oracle Banking Payments 14.6/14.7 ODT (RAD 
 
 This skill folder holds everything needed for FLEXCUBE ODT work and Oracle Banking Branch (OBBRN) customization. Paths below are relative to this folder.
 
+**FSD or BRD uploaded** (`.docx` / `.pdf` in `/mnt/session/uploads/`): read it first, for every job type, with
+`python3 -I skills/odt-customize/scripts/read_doc.py <file> --out /workspace/input/text/`, then follow
+`skills/odt-customize/GUIDE.md` step 1 (requirements numbered with their FSD section, one message with only the open
+points and the objects to upload). Old `.doc` / `.rtf`: ask for `.docx` or PDF. Screenshots inside it are not read:
+ask for their content as text when it matters.
+
 ## Pick the guide for the job
 | Job | Read first |
 |---|---|

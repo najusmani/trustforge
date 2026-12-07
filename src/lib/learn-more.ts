@@ -36,7 +36,7 @@ FLEXCUBE punishes small mistakes: a primary-key column missing from a data sourc
 The agent prepares; your team decides and deploys. Developers review the plan and the files, load the radxml in ODT, generate, compile, and test in their own environments. That keeps the bank in control and makes the agent’s output auditable like any other change.
 
 ## Data and safety
-Upload development objects only: radxml, DDL, packages, JavaScript. Never customer data or passwords. Each job’s files are used for that job and deleted with it. Banks that need everything inside their network can run a private install on their own Anthropic, AWS Bedrock or Google Vertex account.
+Upload your FSD or BRD and development objects only: radxml, DDL, packages, JavaScript. Never customer data or passwords. Each job’s files are used for that job and deleted with it. Banks that need everything inside their network can run a private install on their own Anthropic, AWS Bedrock or Google Vertex account.
 
 ## Getting started
 Start with a free [radxml review](/sign-in) or an ODT question. When your team is ready, the Partner plan covers new screens, customizations, hook code and Silent ODT. See also [the cost of FLEXCUBE customization](/learn/flexcube-customization-cost).

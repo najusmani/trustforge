@@ -53,7 +53,7 @@ function Skyline() {
 }
 
 const STEPS = [
-  ["i.", "Describe", "Say what you need in plain words and upload your radxml, tables, packages or JavaScript."],
+  ["i.", "Describe", "Say what you need in plain words, or upload your FSD or BRD, with your radxml, tables, packages or JavaScript."],
   ["ii.", "Discuss", "TrustForge asks only what it needs and agrees the plan with you, item by item."],
   ["iii.", "Build", "Once you approve, it builds each file and checks it against ODT’s load and save rules."],
   ["iv.", "Deliver", "Download the files, the deploy order and the unit tests, ready to load in ODT."],
@@ -107,7 +107,7 @@ function faqFor(price: string, cycle: string) {
     },
     {
       q: "What do I need to upload?",
-      a: "Development objects only: the function’s radxml, table definitions (DDL or DESC output), and for processing changes the related packages or JavaScript. Never upload customer data, production data or passwords.",
+      a: "Your FSD or BRD if you have one (Word or PDF; TrustForge works from its sections and asks only what it leaves open), and development objects: the function’s radxml, table definitions (DDL or DESC output), and for processing changes the related packages or JavaScript. Never upload customer data, production data or passwords.",
     },
     {
       q: "Can TrustForge help me learn FLEXCUBE development?",
